@@ -1,7 +1,7 @@
 # Distributed Node Registry & Heartbeat System
 ### A Python-based Service Discovery Implementation using FastAPI, Redis, and psutil
 
-> A distributed systems where worker nodes self-register, continuously report health metrics to a central registry, and get automatically marked offline when they go silent, mirroring the Control Plane / Managed Resource pattern used in production telecoms and cloud infrastructure.
+> A lightweight distributed systems demo where worker nodes self-register, continuously report health metrics to a central registry, and get automatically marked offline when they go silent — mirroring the Control Plane / Managed Resource pattern used in production telecoms and cloud infrastructure.
 
 ---
 
@@ -123,19 +123,15 @@ Your `worker.py` is doing exactly what a Nokia router does when it registers wit
 ### Prerequisites
 
 - **Python 3.9+**
-- **Redis** installed and running locally
+- **Docker** installed and running (for Redis)
 - **Ubuntu 22.04** or WSL2 recommended
 
 ```bash
-# Install Redis
-sudo apt update && sudo apt install -y redis-server
+# Install Docker if needed
+sudo apt update && sudo apt install -y docker.io docker-compose-plugin
 
-# Start Redis
-sudo systemctl start redis
-
-# Verify Redis is running
-redis-cli ping
-# Should return: PONG
+# Verify
+docker --version
 ```
 
 ---
@@ -149,20 +145,32 @@ git clone https://github.com/HarishSingaravelan/Distributed-Node-Registry-Heartb
 cd Distributed-Node-Registry-Heartbeat-System
 ```
 
-**2. Create and activate a virtual environment:**
+**2. Start Redis via Docker Compose:**
+
+```bash
+docker compose up -d
+```
+
+This spins up Redis on port `6379` in the background. Verify it is running:
+
+```bash
+docker compose ps
+```
+
+**3. Create and activate a virtual environment:**
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 ```
 
-**3. Install Python headers (if on a fresh system):**
+**4. Install Python headers (if on a fresh system):**
 
 ```bash
 sudo apt-get install python3-dev
 ```
 
-**4. Install dependencies:**
+**5. Install dependencies:**
 
 ```bash
 pip install psutil fastapi uvicorn requests redis
@@ -280,7 +288,6 @@ Setting `EX 15` means: "delete this key if it hasn't been refreshed in 15 second
 
 ---
 
-
 ## Extending This Project
 
 | Feature | What to add |
@@ -293,4 +300,3 @@ Setting `EX 15` means: "delete this key if it hasn't been refreshed in 15 second
 | **Multi-machine** | Replace `localhost` with actual IPs — the system works across real machines unchanged |
 | **Docker Compose** | Containerize registry + Redis, run workers as scaled services |
 
----
